@@ -1,12 +1,155 @@
+<<<<<<< HEAD
+@model IEnumerable<CinemaApp.ViewModels.MovieViewModel>
+=======
 @model IEnumerable<CinemaApp.Models.Movie>
+>>>>>>> d59debc (изменение в header и добавление аватарок)
 
 @{
     ViewData["Title"] = "Главная";
 }
 
+<<<<<<< HEAD
+<style>
+    .movie-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        height: 640px;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+    .movie-poster {
+        position: relative;
+        width: 100%;
+        height: 360px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+    .trailer-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.5s ease;
+    }
+
+        .trailer-overlay video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .trailer-loading {
+        color: white;
+        text-align: center;
+    }
+
+    .no-trailer-message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 5;
+    }
+
+    .movie-card:hover .no-trailer-message {
+        opacity: 1;
+    }
+
+    .movie-card-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .movie-title {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        font-size: 1.25rem;
+    }
+
+    .movie-genre {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .movie-genre-text {
+        color: #ffc107;
+        font-weight: 500;
+    }
+
+    .movie-duration {
+        background: #35393d;
+        color: #ffc107;
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .movie-description {
+        line-height: 1.5;
+        flex-grow: 1;
+        margin-bottom: 1rem;
+        color: #6c757d;
+    }
+
+    .fade-in {
+        animation: fadeIn 1s ease-in;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
 <div class="text-center mb-5 fade-in">
     <h1 class="display-4 mb-3">Добро пожаловать в кинотеатр!</h1>
     <p class="lead">🎬 Сейчас в прокате</p>
+=======
+<div class="text-center mb-5 fade-in">
+    <h1 class="display-4 mb-3">Добро пожаловать в кинотеатр!</h1>
+    <p class="lead">Сейчас в прокате</p>
+>>>>>>> d59debc (изменение в header и добавление аватарок)
     <div style="height: 4px; width: 100px; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); margin: 1rem auto; border-radius: 2px;"></div>
 </div>
 
@@ -28,6 +171,34 @@
                                 🎬
                             </div>
                         }
+<<<<<<< HEAD
+
+                        @if (!string.IsNullOrEmpty(movie.TrailerFileName))
+                        {
+                            <div class="trailer-overlay" data-trailer-file="@movie.TrailerFileName">
+                                <div class="trailer-loading">
+                                    <div class="spinner-border text-light" role="status">
+                                        <span class="visually-hidden">Загрузка трейлера...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="no-trailer-message">
+                                <div style="background: rgba(0,0,0,0.7); padding: 0.5rem; border-radius: 6px;">
+                                    <small>Трейлер отсутствует</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="movie-card-body">
+                        <h5 class="movie-title">@movie.Title</h5>
+                        <div class="movie-genre">
+                            <span class="movie-genre-text">@movie.Genre</span>
+                            <span class="movie-duration">@movie.Duration мин</span>
+                        </div>
+=======
                     </div>
                     <div class="movie-card-body">
                         <h5 class="movie-title">@movie.Title</h5>
@@ -35,6 +206,7 @@
                             @movie.Genre
                             <span class="movie-duration">@movie.Duration мин</span>
                         </p>
+>>>>>>> d59debc (изменение в header и добавление аватарок)
                         <p class="movie-description">
                             @(movie.Description.Length > 120 ? movie.Description.Substring(0, 120) + "..." : movie.Description)
                         </p>
@@ -56,3 +228,88 @@ else
         <p class="mb-0">Скоро здесь появятся новые фильмы!</p>
     </div>
 }
+<<<<<<< HEAD
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const movieCards = document.querySelectorAll('.movie-card');
+
+            movieCards.forEach(card => {
+                const trailerOverlay = card.querySelector('.trailer-overlay');
+                if (!trailerOverlay) return;
+
+                const trailerFile = trailerOverlay.getAttribute('data-trailer-file');
+                if (!trailerFile) return;
+
+                let trailerTimeout;
+                let trailerLoaded = false;
+                let video = null;
+
+                function loadTrailer() {
+                    if (trailerLoaded && video) {
+                        trailerOverlay.style.opacity = '1';
+                        trailerOverlay.style.visibility = 'visible';
+                        video.play();
+                        return;
+                    }
+
+                    const loadingElement = trailerOverlay.querySelector('.trailer-loading');
+
+                    trailerOverlay.style.opacity = '1';
+                    trailerOverlay.style.visibility = 'visible';
+                    loadingElement.style.display = 'block';
+
+                    video = document.createElement('video');
+                    video.src = '/videos/' + trailerFile;
+                    video.controls = true;
+                    video.autoplay = true;
+                    video.muted = true;
+                    video.loop = true;
+
+                    video.onloadeddata = function() {
+                        setTimeout(() => {
+                            loadingElement.style.display = 'none';
+                            trailerLoaded = true;
+                        }, 500);
+                    };
+
+                    video.onended = function() {
+                        video.currentTime = 0;
+                    };
+
+                    trailerOverlay.appendChild(video);
+                }
+
+                function hideTrailer() {
+                    clearTimeout(trailerTimeout);
+                    trailerOverlay.style.opacity = '0';
+                    trailerOverlay.style.visibility = 'hidden';
+
+                    if (video && trailerLoaded) {
+                        video.pause();
+                        video.currentTime = 0;
+                    }
+                }
+
+                card.addEventListener('mouseenter', function() {
+                    trailerTimeout = setTimeout(() => {
+                        loadTrailer();
+                    }, 1000);
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    hideTrailer();
+                });
+
+                card.addEventListener('click', function(e) {
+                    if (!e.target.closest('a')) {
+                        clearTimeout(trailerTimeout);
+                    }
+                });
+            });
+        });
+    </script>
+}
+=======
+>>>>>>> d59debc (изменение в header и добавление аватарок)

@@ -15,9 +15,34 @@
         }
     </style>
 </head>
+<<<<<<< HEAD
 <body>
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark">
+=======
+@using CinemaApp.Models
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+<body>
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var displayName = User.Identity?.Name ?? string.Empty;
+    var initial = string.IsNullOrWhiteSpace(displayName)
+        ? "U"
+        : displayName.Trim()[0].ToString().ToUpper();
+    var currentUser = isAuthenticated ? await UserManager.GetUserAsync(User) : null;
+    var avatarUrl = currentUser?.AvatarUrl;
+    var fullName = currentUser?.FullName;
+    var userNameToShow = !string.IsNullOrWhiteSpace(fullName)
+        ? fullName
+        : (!string.IsNullOrWhiteSpace(displayName) ? displayName : currentUser?.Email ?? "Пользователь");
+    var userSecondary = !string.IsNullOrWhiteSpace(currentUser?.PhoneNumber)
+        ? currentUser?.PhoneNumber
+        : currentUser?.Email;
+}
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark kp-navbar">
+>>>>>>> d59debc (изменение в header и добавление аватарок)
             <div class="container">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     🎬 Cinema
@@ -26,8 +51,13 @@
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+<<<<<<< HEAD
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
+=======
+                <div class="navbar-collapse collapse d-lg-inline-flex align-items-center justify-content-between gap-3">
+                    <ul class="navbar-nav flex-grow-1 me-lg-3">
+>>>>>>> d59debc (изменение в header и добавление аватарок)
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">
                                 <i class="bi bi-house"></i> Главная
@@ -47,6 +77,7 @@
                             </li>
                         }
                     </ul>
+<<<<<<< HEAD
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
@@ -61,6 +92,67 @@
                                         🚪 Выход
                                     </button>
                                 </form>
+=======
+
+                    <form class="d-flex kp-search flex-grow-1 me-lg-3" method="get" asp-controller="Home" asp-action="Index" role="search">
+                        <div class="input-group">
+                            <span class="input-group-text kp-search-icon">🔎</span>
+                            <input type="search" name="q" class="form-control kp-search-input" placeholder="Фильмы, жанры..." value="@(ViewData["q"] ?? "")" />
+                            <button class="btn btn-primary kp-search-btn" type="submit">Найти</button>
+                        </div>
+                    </form>
+
+                    <ul class="navbar-nav align-items-center gap-2">
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item kp-user-menu">
+                                <a class="kp-user-trigger" asp-controller="Account" asp-action="Profile">
+                                    @if (!string.IsNullOrEmpty(avatarUrl))
+                                    {
+                                        <img src="@avatarUrl" alt="Avatar" class="avatar avatar-sm avatar-img" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar avatar-sm">@initial</span>
+                                    }
+                                    <span class="kp-user-caret"></span>
+                                    <span class="visually-hidden">Мой профиль</span>
+                                </a>
+                                <div class="kp-user-dropdown">
+                                    <div class="kp-user-dropdown-header">
+                                        <div class="avatar-wrapper">
+                                            @if (!string.IsNullOrEmpty(avatarUrl))
+                                            {
+                                                <img src="@avatarUrl" alt="Avatar" class="avatar avatar-lg avatar-img" />
+                                            }
+                                            else
+                                            {
+                                                <span class="avatar avatar-lg">@initial</span>
+                                            }
+                                        </div>
+                                        <div>
+                                            <div class="kp-user-name">@userNameToShow</div>
+                                            @if (!string.IsNullOrWhiteSpace(userSecondary))
+                                            {
+                                                <div class="kp-user-meta">@userSecondary</div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="kp-user-divider"></div>
+                                    <div class="kp-user-links">
+                                        <a class="kp-user-dropdown-link" asp-controller="Account" asp-action="Profile">Мой профиль</a>
+                                        <a class="kp-user-dropdown-link" asp-controller="Home" asp-action="Index">Фильмы</a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a class="kp-user-dropdown-link" asp-controller="Admin" asp-action="Movies">Администрирование</a>
+                                        }
+                                    </div>
+                                    <div class="kp-user-divider"></div>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="kp-user-logout-form">
+                                        <button type="submit" class="kp-user-dropdown-link kp-user-logout-button">Выйти</button>
+                                    </form>
+                                </div>
+>>>>>>> d59debc (изменение в header и добавление аватарок)
                             </li>
                         }
                         else

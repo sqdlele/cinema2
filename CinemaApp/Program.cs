@@ -1,3 +1,4 @@
+
 using CinemaApp.Data;
 using CinemaApp.Models;
 using CinemaApp.Repositories;
@@ -78,6 +79,19 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         context.Database.EnsureCreated();
+
+
+
+        // Try to add AvatarUrl column to AspNetUsers if it doesn't exist (SQLite, no migrations flow)
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE AspNetUsers ADD COLUMN AvatarUrl TEXT NULL;");
+        }
+        catch
+        {
+            // Ignore if column already exists
+        }
+
         
         // Seed initial data
         await SeedData.Initialize(services);
@@ -86,6 +100,66 @@ using (var scope = app.Services.CreateScope())
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
         logger.LogError(ex, "An error occurred while seeding the database.");
+    }
+}
+
+
+// Добавьте этот код в Program.cs перед app.Run()
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+    try
+    {
+        // Пытаемся изменить колонку TrailerUrl на TrailerFileName
+        db.Database.ExecuteSqlRaw(@"
+            PRAGMA foreign_keys=off;
+            
+            -- Создаем временную таблицу
+            CREATE TEMPORARY TABLE temp_movies AS 
+            SELECT 
+                Id, Title, Description, Genre, Duration, 
+                PosterUrl, 
+                CASE 
+                    WHEN TrailerUrl LIKE '%.mp4' OR TrailerUrl LIKE '%.webm' OR TrailerUrl LIKE '%.mov' 
+                    THEN TrailerUrl 
+                    ELSE NULL 
+                END as TrailerFileName,
+                IsActive, CreatedAt
+            FROM Movies;
+            
+            -- Удаляем старую таблицу
+            DROP TABLE Movies;
+            
+            -- Создаем новую таблицу с правильной структурой
+            CREATE TABLE Movies (
+                Id INTEGER NOT NULL CONSTRAINT PK_Movies PRIMARY KEY AUTOINCREMENT,
+                Title TEXT NOT NULL,
+                Description TEXT NOT NULL,
+                Genre TEXT NOT NULL,
+                Duration INTEGER NOT NULL,
+                PosterUrl TEXT NULL,
+                TrailerFileName TEXT NULL,
+                IsActive INTEGER NOT NULL,
+                CreatedAt TEXT NOT NULL
+            );
+            
+            -- Копируем данные обратно
+            INSERT INTO Movies (Id, Title, Description, Genre, Duration, PosterUrl, TrailerFileName, IsActive, CreatedAt)
+            SELECT Id, Title, Description, Genre, Duration, PosterUrl, TrailerFileName, IsActive, CreatedAt 
+            FROM temp_movies;
+            
+            -- Удаляем временную таблицу
+            DROP TABLE temp_movies;
+            
+            PRAGMA foreign_keys=on;
+        ");
+
+        Console.WriteLine(" Колонка TrailerFileName успешно создана в таблице Movies");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"ℹ Колонка уже существует или ошибка: {ex.Message}");
     }
 }
 

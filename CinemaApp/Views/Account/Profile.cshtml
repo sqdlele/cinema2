@@ -1,81 +1,137 @@
 @model ProfileViewModel
+@using System.Linq
 
 @{
     ViewData["Title"] = "Профиль";
+
+    var user = Model.User;
+    var displayName = user.FullName ?? user.UserName ?? "Пользователь";
+    var contactParts = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
+    {
+        contactParts.Add(user.PhoneNumber);
+    }
+
+    if (!string.IsNullOrWhiteSpace(user.Email))
+    {
+        contactParts.Add(user.Email);
+    }
+
+    if (!string.IsNullOrWhiteSpace(user.UserName) && user.UserName != user.Email)
+    {
+        contactParts.Add(user.UserName!);
+    }
+
+    var tickets = Model.Tickets?.ToList() ?? new List<CinemaApp.Models.Ticket>();
+    var totalTickets = tickets.Count;
+    var uniqueShows = tickets
+        .Where(t => t.Session?.Movie != null)
+        .Select(t => t.Session!.Movie!.Title)
+        .Distinct()
+        .Count();
+    var upcomingSessions = tickets.Count(t => t.Session != null && t.Session!.DateTime > DateTime.Now);
 }
 
-<div class="fade-in">
-    <div class="mb-5">
-        <h2 class="mb-3">👤 Профиль</h2>
-        <div style="height: 4px; width: 100px; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); border-radius: 2px;"></div>
-    </div>
+<div class="profile-page fade-in">
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger profile-alert">@errorMessage</div>
+    }
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success profile-alert">@successMessage</div>
+    }
 
-    <div class="row mb-5">
-        <div class="col-md-6">
-            <div class="card" style="border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);">
-                <div class="card-body p-4">
-                    <h4 class="mb-4">📋 Информация о пользователе</h4>
-                    <div class="mb-3">
-                        <div class="d-flex align-items-center mb-3">
-                            <span style="font-size: 2rem; margin-right: 1rem;">👤</span>
-                            <div>
-                                <div class="text-muted" style="font-size: 0.9rem;">Имя</div>
-                                <div style="font-size: 1.2rem; font-weight: 600;">@(Model.User.FullName ?? Model.User.UserName)</div>
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <span style="font-size: 2rem; margin-right: 1rem;">📧</span>
-                            <div>
-                                <div class="text-muted" style="font-size: 0.9rem;">Email</div>
-                                <div style="font-size: 1.2rem; font-weight: 600;">@Model.User.Email</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-4">
-                        <a asp-action="ChangePassword" class="btn btn-primary">
-                            🔐 Изменить пароль
-                        </a>
-                    </div>
-                </div>
+    <section class="profile-hero">
+        <form asp-action="UploadAvatar" method="post" enctype="multipart/form-data" class="avatar-upload profile-avatar-upload">
+            <label class="avatar-upload-label profile-avatar-ring" title="Изменить аватар">
+                @if (!string.IsNullOrEmpty(user.AvatarUrl))
+                {
+                    <img src="@user.AvatarUrl" alt="Avatar" class="avatar avatar-xl avatar-img" />
+                }
+                else
+                {
+                    var initial = displayName.Trim()[0].ToString().ToUpper();
+                    <span class="avatar avatar-xl">@initial</span>
+                }
+                <span class="avatar-upload-overlay">Изменить</span>
+                <input type="file" name="avatar" class="d-none" accept="image/*" onchange="this.form.submit()" />
+            </label>
+        </form>
+
+        <h1 class="profile-name">@displayName</h1>
+
+        @if (contactParts.Any())
+        {
+            <div class="profile-meta">@string.Join(" • ", contactParts)</div>
+        }
+
+        <div class="profile-stats">
+            <div class="profile-stat">
+                <span class="profile-stat-value">@uniqueShows</span>
+                <span class="profile-stat-label">фильмов и сеансов</span>
+            </div>
+            <div class="profile-stat">
+                <span class="profile-stat-value">@upcomingSessions</span>
+                <span class="profile-stat-label">ближайших сеансов</span>
+            </div>
+            <div class="profile-stat">
+                <span class="profile-stat-value">@totalTickets</span>
+                <span class="profile-stat-label">куплено билетов</span>
             </div>
         </div>
-    </div>
 
-    <div class="mt-5">
-        <h4 class="mb-4">
-            <span style="border-left: 4px solid var(--primary-color); padding-left: 1rem;">
-                🎫 Мои билеты
-            </span>
-        </h4>
-        @if (Model.Tickets.Any())
+        <div class="profile-actions">
+            <a class="btn btn-profile-primary" asp-controller="Home" asp-action="Index">Избранное</a>
+            <button type="button" class="btn btn-profile-secondary">Поделиться</button>
+            <a class="btn btn-profile-icon" asp-action="ChangePassword" title="Настройки">⚙️</a>
+        </div>
+
+        <nav class="profile-tabs" aria-label="Навигация по профилю">
+            <button type="button" class="profile-tab active" aria-current="true">Профиль</button>
+            <button type="button" class="profile-tab">Рецензии</button>
+            <button type="button" class="profile-tab">Оценки</button>
+            <button type="button" class="profile-tab">Комментарии</button>
+            <button type="button" class="profile-tab">Оценки друзей</button>
+            <button type="button" class="profile-tab">Фильмы</button>
+            <button type="button" class="profile-tab">Звезды</button>
+        </nav>
+    </section>
+
+    <section class="profile-section">
+        <div class="profile-section-header">
+            <h3>Оценки и просмотры</h3>
+            <a class="profile-section-link" asp-controller="Home" asp-action="Index">Смотреть фильмы</a>
+        </div>
+
+        @if (tickets.Any())
         {
-            <div class="row g-3">
-                @foreach (var ticket in Model.Tickets)
+            <div class="profile-grid">
+                @foreach (var ticket in tickets)
                 {
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card session-card" style="border-radius: 15px;">
-                            <div class="card-body">
-                                <h5 class="mb-3">🎬 @ticket.Session.Movie.Title</h5>
-                                <div class="mb-2">
-                                    <small class="text-muted">🕐 Дата и время:</small><br>
-                                    <strong>@ticket.Session.DateTime.ToString("dd.MM.yyyy HH:mm")</strong>
-                                </div>
-                                <div class="mb-2">
-                                    <small class="text-muted">📍 Зал:</small><br>
-                                    <strong>@ticket.Session.Hall.Name</strong>
-                                </div>
-                                <div class="mb-2">
-                                    <small class="text-muted">🪑 Место:</small><br>
-                                    <strong>Ряд @ticket.Row, Место @ticket.SeatNumber</strong>
-                                </div>
-                                <div class="mb-3">
-                                    <small class="text-muted">🎟️ Код билета:</small><br>
-                                    <strong style="color: var(--primary-color); font-family: monospace;">@ticket.TicketCode</strong>
-                                </div>
-                                <a href="@Url.Action("Ticket", "Booking", new { id = ticket.Id })" class="btn btn-primary w-100">
-                                    Просмотр билета →
-                                </a>
+                    <div class="profile-card session-card">
+                        <div class="card-body">
+                            <h5 class="mb-3">🎬 @ticket.Session?.Movie?.Title</h5>
+                            <div class="mb-2">
+                                <small class="text-muted">🕐 Дата и время:</small><br />
+                                <strong>@ticket.Session?.DateTime.ToString("dd.MM.yyyy HH:mm")</strong>
                             </div>
+                            <div class="mb-2">
+                                <small class="text-muted">📍 Зал:</small><br />
+                                <strong>@ticket.Session?.Hall?.Name</strong>
+                            </div>
+                            <div class="mb-2">
+                                <small class="text-muted">🪑 Место:</small><br />
+                                <strong>Ряд @ticket.Row, Место @ticket.SeatNumber</strong>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">🎟️ Код билета:</small><br />
+                                <strong class="ticket-code">@ticket.TicketCode</strong>
+                            </div>
+                            <a href="@Url.Action("Ticket", "Booking", new { id = ticket.Id })" class="btn btn-primary w-100">
+                                Просмотр билета →
+                            </a>
                         </div>
                     </div>
                 }
@@ -83,10 +139,11 @@
         }
         else
         {
-            <div class="alert alert-info text-center">
-                <h5>🎫 У вас пока нет купленных билетов</h5>
-                <p class="mb-0">Начните с просмотра <a href="@Url.Action("Index", "Home")" style="color: var(--primary-color);">фильмов в прокате</a>!</p>
+            <div class="alert alert-info text-center profile-empty">
+                <h5>🎬 Здесь пока пусто</h5>
+                <p class="mb-0">Посмотрите афишу и добавьте фильмы в избранное.</p>
             </div>
         }
-    </div>
+    </section>
 </div>
+

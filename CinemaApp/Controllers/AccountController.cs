@@ -12,15 +12,28 @@ public class AccountController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly ITicketRepository _ticketRepository;
+<<<<<<< HEAD
+=======
+        private readonly IWebHostEnvironment _env;
+>>>>>>> d59debc (изменение в header и добавление аватарок)
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+<<<<<<< HEAD
         ITicketRepository ticketRepository)
+=======
+            ITicketRepository ticketRepository,
+            IWebHostEnvironment env)
+>>>>>>> d59debc (изменение в header и добавление аватарок)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _ticketRepository = ticketRepository;
+<<<<<<< HEAD
+=======
+            _env = env;
+>>>>>>> d59debc (изменение в header и добавление аватарок)
     }
 
     [HttpGet]
@@ -116,6 +129,69 @@ public class AccountController : Controller
     }
 
     [Authorize]
+<<<<<<< HEAD
+=======
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UploadAvatar(IFormFile? avatar)
+    {
+        if (avatar == null || avatar.Length == 0)
+        {
+            TempData["ErrorMessage"] = "Выберите файл изображения.";
+            return RedirectToAction("Profile");
+        }
+
+        if (avatar.Length > 2 * 1024 * 1024)
+        {
+            TempData["ErrorMessage"] = "Размер файла должен быть не более 2 МБ.";
+            return RedirectToAction("Profile");
+        }
+
+        var allowed = new[] { "image/jpeg", "image/png", "image/webp", "image/gif" };
+        if (!allowed.Contains(avatar.ContentType))
+        {
+            TempData["ErrorMessage"] = "Допустимые форматы: JPG, PNG, WEBP, GIF.";
+            return RedirectToAction("Profile");
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        var uploadsRoot = Path.Combine(_env.WebRootPath, "uploads", "avatars");
+        Directory.CreateDirectory(uploadsRoot);
+
+        var ext = Path.GetExtension(avatar.FileName);
+        var fileName = $"{user.Id}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}{ext}";
+        var filePath = Path.Combine(uploadsRoot, fileName);
+
+        using (var stream = System.IO.File.Create(filePath))
+        {
+            await avatar.CopyToAsync(stream);
+        }
+
+        // Optional: delete old avatar file if exists and is under our uploads path
+        if (!string.IsNullOrEmpty(user.AvatarUrl))
+        {
+            var oldPath = user.AvatarUrl.Replace('/', Path.DirectorySeparatorChar);
+            var absoluteOld = Path.Combine(_env.WebRootPath, oldPath.TrimStart(Path.DirectorySeparatorChar));
+            if (absoluteOld.StartsWith(uploadsRoot, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(absoluteOld))
+            {
+                try { System.IO.File.Delete(absoluteOld); } catch { }
+            }
+        }
+
+        user.AvatarUrl = $"/uploads/avatars/{fileName}".Replace("\\", "/");
+        await _userManager.UpdateAsync(user);
+
+        TempData["SuccessMessage"] = "Аватар обновлён.";
+        return RedirectToAction("Profile");
+    }
+
+    [Authorize]
+>>>>>>> d59debc (изменение в header и добавление аватарок)
     [HttpGet]
     public IActionResult ChangePassword()
     {

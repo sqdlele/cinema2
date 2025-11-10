@@ -8,6 +8,10 @@ public class Movie
     public string Genre { get; set; } = string.Empty;
     public int Duration { get; set; } // в минутах
     public string? PosterUrl { get; set; }
+<<<<<<< HEAD
+    public string? TrailerFileName { get; set; }
+=======
+>>>>>>> d59debc (изменение в header и добавление аватарок)
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     

@@ -4,13 +4,172 @@
     ViewData["Title"] = Model.Title;
 }
 
+<<<<<<< HEAD
+<style>
+    .trailer-container {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        border-radius: 15px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        cursor: pointer;
+    }
+
+    .trailer-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.5s ease;
+    }
+
+    .trailer-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.5s ease;
+    }
+
+        .trailer-overlay video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+    .trailer-loading {
+        color: white;
+        text-align: center;
+    }
+
+    .play-pause-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255,255,255,0.9);
+        border-radius: 50%;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        z-index: 20;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+        .play-pause-icon.play::before {
+            content: "▶";
+            font-size: 30px;
+            color: #333;
+            margin-left: 3px;
+        }
+
+        .play-pause-icon.pause::before {
+            content: "❚❚";
+            font-size: 24px;
+            color: #333;
+        }
+
+    .trailer-container:hover .play-pause-icon {
+        transform: translate(-50%, -50%) scale(1.1);
+        background: rgba(255,255,255,1);
+    }
+
+    .play-pause-icon.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .no-trailer-message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        text-align: center;
+        background: rgba(0,0,0,0.7);
+        padding: 2rem;
+        border-radius: 10px;
+        width: 80%;
+    }
+
+    .trailer-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 4rem;
+    }
+</style>
+
 <div class="movie-detail-header mb-4 fade-in">
     <div class="container">
+        <!-- Трейлер -->
+        @if (!string.IsNullOrEmpty(Model.TrailerFileName))
+        {
+            <div class="mb-5">
+                <h2 class="mb-3">
+                    <span style="border-left: 4px solid var(--primary-color); padding-left: 1rem;">
+                        🎬 Трейлер фильма
+                    </span>
+                </h2>
+                <div class="trailer-container" id="trailerContainer">
+                    <div class="trailer-poster">
+                        @if (!string.IsNullOrEmpty(Model.PosterUrl))
+                        {
+                            <img src="@Model.PosterUrl" class="trailer-poster" alt="@Model.Title">
+                        }
+                        else
+                        {
+                            <div class="trailer-placeholder">
+                                🎬
+                            </div>
+                        }
+                    </div>
+
+                    <div class="play-pause-icon play" id="playPauseIcon"></div>
+
+                    <div class="trailer-overlay" data-trailer-file="@Model.TrailerFileName">
+                        <div class="trailer-loading">
+                            <div class="spinner-border text-light" role="status">
+                                <span class="visually-hidden">Загрузка трейлера...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Информация о фильме -->
+=======
+<div class="movie-detail-header mb-4 fade-in">
+    <div class="container">
+>>>>>>> d59debc (изменение в header и добавление аватарок)
         <div class="row align-items-center">
             <div class="col-md-4 mb-4 mb-md-0">
                 @if (!string.IsNullOrEmpty(Model.PosterUrl))
                 {
+<<<<<<< HEAD
+                    <img src="@Model.PosterUrl" class="movie-detail-poster img-fluid w-100" alt="@Model.Title" style="border-radius: 15px;">
+=======
                     <img src="@Model.PosterUrl" class="movie-detail-poster img-fluid w-100" alt="@Model.Title">
+>>>>>>> d59debc (изменение в header и добавление аватарок)
                 }
                 else
                 {
@@ -53,7 +212,11 @@
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div>
                                 <div class="session-time">🕐 @session.DateTime.ToString("dd.MM.yyyy HH:mm")</div>
+<<<<<<< HEAD
+                                <div class="text-white mt-1">📍 @session.HallName</div>
+=======
                                 <div class="text-muted mt-1">📍 @session.HallName</div>
+>>>>>>> d59debc (изменение в header и добавление аватарок)
                             </div>
                             <div class="session-price">@session.Price.ToString("0.00") ₽</div>
                         </div>
@@ -84,3 +247,164 @@
         </div>
     }
 </div>
+<<<<<<< HEAD
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const trailerContainer = document.getElementById('trailerContainer');
+            if (!trailerContainer) return;
+
+            const trailerOverlay = trailerContainer.querySelector('.trailer-overlay');
+            const playPauseIcon = document.getElementById('playPauseIcon');
+            const trailerFile = trailerOverlay.getAttribute('data-trailer-file');
+            if (!trailerFile) return;
+
+            let video = null;
+            let trailerLoaded = false;
+            let hideIconTimeout = null;
+
+            function showPlayPauseIcon() {
+                playPauseIcon.classList.remove('hidden');
+                clearTimeout(hideIconTimeout);
+
+                // Скрываем иконку через 3 секунды
+                hideIconTimeout = setTimeout(() => {
+                    if (video && !video.paused) {
+                        playPauseIcon.classList.add('hidden');
+                    }
+                }, 3000);
+            }
+
+            function togglePlayPause() {
+                if (!video || !trailerLoaded) return;
+
+                if (video.paused) {
+                    video.play();
+                    playPauseIcon.classList.remove('play');
+                    playPauseIcon.classList.add('pause');
+                } else {
+                    video.pause();
+                    playPauseIcon.classList.remove('pause');
+                    playPauseIcon.classList.add('play');
+                }
+                showPlayPauseIcon();
+            }
+
+            function updatePlayPauseIcon() {
+                if (!video) return;
+
+                if (video.paused) {
+                    playPauseIcon.classList.remove('pause');
+                    playPauseIcon.classList.add('play');
+                } else {
+                    playPauseIcon.classList.remove('play');
+                    playPauseIcon.classList.add('pause');
+                }
+                showPlayPauseIcon();
+            }
+
+            function loadTrailer() {
+                if (trailerLoaded) {
+                    togglePlayPause();
+                    return;
+                }
+
+                const loadingElement = trailerOverlay.querySelector('.trailer-loading');
+
+                trailerOverlay.style.opacity = '1';
+                trailerOverlay.style.visibility = 'visible';
+                loadingElement.style.display = 'block';
+
+                video = document.createElement('video');
+                video.src = '/videos/' + trailerFile;
+                video.controls = true; // Включаем стандартные контролы
+                video.autoplay = true;
+                video.muted = false;
+                video.loop = false;
+                video.style.width = '100%';
+                video.style.height = '100%';
+                video.style.objectFit = 'contain';
+
+                video.oncanplay = function() {
+                    setTimeout(() => {
+                        loadingElement.style.display = 'none';
+                        trailerLoaded = true;
+                        playPauseIcon.classList.remove('play');
+                        playPauseIcon.classList.add('pause');
+                        showPlayPauseIcon();
+                    }, 500);
+                };
+
+                video.onplay = function() {
+                    playPauseIcon.classList.remove('play');
+                    playPauseIcon.classList.add('pause');
+                    showPlayPauseIcon();
+                };
+
+                video.onpause = function() {
+                    playPauseIcon.classList.remove('pause');
+                    playPauseIcon.classList.add('play');
+                    showPlayPauseIcon();
+                };
+
+                video.onended = function() {
+                    playPauseIcon.classList.remove('pause');
+                    playPauseIcon.classList.add('play');
+                    showPlayPauseIcon();
+                };
+
+                // Скрываем нашу иконку когда показываются стандартные контролы
+                video.oncontrolsshown = function() {
+                    playPauseIcon.classList.add('hidden');
+                };
+
+                video.oncontrolshidden = function() {
+                    if (!video.paused) {
+                        showPlayPauseIcon();
+                    }
+                };
+
+                video.onerror = function() {
+                    loadingElement.innerHTML = '<div>❌ Ошибка загрузки видео</div><small>Проверьте наличие файла: ' + trailerFile + '</small>';
+                };
+
+                trailerOverlay.appendChild(video);
+            }
+
+            // Клик на иконку воспроизведения/паузы
+            playPauseIcon.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                loadTrailer();
+            });
+
+            // Клик на весь контейнер для паузы/воспроизведения
+            trailerContainer.addEventListener('click', function(e) {
+                if (e.target === trailerContainer || e.target.classList.contains('trailer-overlay')) {
+                    loadTrailer();
+                }
+            });
+
+            // Показываем иконку при наведении
+            trailerContainer.addEventListener('mouseenter', function() {
+                if (trailerLoaded && !video.controls) {
+                    showPlayPauseIcon();
+                }
+            });
+
+            // Скрываем иконку когда мышь уходит (если видео играет)
+            trailerContainer.addEventListener('mouseleave', function() {
+                if (video && !video.paused && !video.controls) {
+                    setTimeout(() => {
+                        if (!trailerContainer.matches(':hover')) {
+                            playPauseIcon.classList.add('hidden');
+                        }
+                    }, 1000);
+                }
+            });
+        });
+    </script>
+}
+=======
+>>>>>>> d59debc (изменение в header и добавление аватарок)
